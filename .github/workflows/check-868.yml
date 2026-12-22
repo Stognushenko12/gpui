@@ -1,4 +1,4 @@
-# Rerun after work-868 9a65eee5 recorded nested overflow groups and fixed draw-order tests.
+# Rerun after check-868 fac8c27e rebased onto telegram and compared hidden-group draw order with a reference scene.
 name: check-868
 
 on:
@@ -22,7 +22,9 @@ jobs:
         run: git clone --branch check-868 --depth 1 https://github.com/Stognushenko12/gpui.git task
       - name: Show the commit under test
         working-directory: task
-        run: git log -1 --oneline
+        run: |
+          git log -1 --oneline
+          test "$(git rev-parse HEAD)" = "fac8c27e8bfa56347ea8fb766a9986f317c43349"
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
