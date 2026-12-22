@@ -1,0 +1,30 @@
+name: CI 882
+on:
+  push:
+    branches: [ci-882]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check GPUI crate
+        run: |
+          git clone -q --depth 1 --branch check-882 https://github.com/Stognushenko12/gpui.git repo
+          cd repo
+          rustup toolchain install 1.100.0 --profile minimal
+          cargo check --locked -p gpui
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - name: Test Metal partial redraw
+        run: |
+          git clone -q --depth 1 --branch check-882 https://github.com/Stognushenko12/gpui.git repo
+          cd repo
+          rustup toolchain install 1.100.0 --profile minimal
+          xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
+          cargo test --locked -p gpui_renderer_metal --lib --features headless-renderer -- --nocapture --test-threads=1
