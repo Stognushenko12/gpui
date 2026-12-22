@@ -1,4 +1,4 @@
-# Rerun after check-867 e0cad3e9 corrected the Arabic-digit visual walk.
+# Rerun after check-867 81233357 rebased onto telegram a365d3d1.
 name: CI 867
 on:
   push:
