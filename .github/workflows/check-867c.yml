@@ -23,7 +23,7 @@ jobs:
         working-directory: task
         run: |
           git log -1 --oneline
-          test "$(git rev-parse HEAD)" = "7c98fcec820fe9492f72b450ecb5c57bef51d0a4"
+          test "$(git rev-parse HEAD)" = "9df68b3b0dec87c6f41ff8f61ddc0118aa0cf7be"
       - name: Install the pinned toolchain
         working-directory: task
         run: |
@@ -51,7 +51,7 @@ jobs:
         working-directory: task
         run: |
           git log -1 --oneline
-          test "$(git rev-parse HEAD)" = "7c98fcec820fe9492f72b450ecb5c57bef51d0a4"
+          test "$(git rev-parse HEAD)" = "9df68b3b0dec87c6f41ff8f61ddc0118aa0cf7be"
           uname -m
       - name: Prepare Metal and Rust for the iOS simulator
         working-directory: task
