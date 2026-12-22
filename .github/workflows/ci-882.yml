@@ -13,8 +13,11 @@ jobs:
     steps:
       - name: Check GPUI crate
         run: |
-          git clone -q --depth 1 --branch check-882 https://github.com/Stognushenko12/gpui.git repo
+          git init -q repo
           cd repo
+          git remote add origin https://github.com/Stognushenko12/gpui.git
+          git fetch -q --depth 1 origin 3ec2454c777c4ddbc8fe2dc494d096bf1a2e7a93
+          git checkout -q FETCH_HEAD
           rustup toolchain install 1.100.0 --profile minimal
           cargo check --locked -p gpui
   mac:
@@ -24,8 +27,11 @@ jobs:
     steps:
       - name: Test Metal partial redraw
         run: |
-          git clone -q --depth 1 --branch check-882 https://github.com/Stognushenko12/gpui.git repo
+          git init -q repo
           cd repo
+          git remote add origin https://github.com/Stognushenko12/gpui.git
+          git fetch -q --depth 1 origin 3ec2454c777c4ddbc8fe2dc494d096bf1a2e7a93
+          git checkout -q FETCH_HEAD
           rustup toolchain install 1.100.0 --profile minimal
           xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
           set +e
