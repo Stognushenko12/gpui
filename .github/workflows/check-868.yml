@@ -1,4 +1,4 @@
-# Rerun after check-868 fac8c27e rebased onto telegram and compared hidden-group draw order with a reference scene.
+# Rerun after check-868 5369fb87 turned recording off by default and fixed nested opacity.
 name: check-868
 
 on:
@@ -24,7 +24,7 @@ jobs:
         working-directory: task
         run: |
           git log -1 --oneline
-          test "$(git rev-parse HEAD)" = "fac8c27e8bfa56347ea8fb766a9986f317c43349"
+          test "$(git rev-parse HEAD)" = "5369fb87b7a1766836a0b474b8d9639a048dd0bf"
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
