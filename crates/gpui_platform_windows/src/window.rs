@@ -2720,11 +2720,19 @@ mod tests {
                     "vsync scan invalidated {seen:?}"
                 );
 
+                let mut second_scan = 0;
                 vsync.request_frames_with(
                     &worker,
                     None,
                     FrameRequestSource::NativeCallback,
-                    |_| anyhow::bail!("a coalesced request invalidated a window again"),
+                    |_| {
+                        second_scan += 1;
+                        Ok(())
+                    },
+                );
+                anyhow::ensure!(
+                    second_scan == 0,
+                    "a coalesced request invalidated a window again"
                 );
                 Ok(())
             },
