@@ -18,7 +18,7 @@ jobs:
           rustup toolchain install 1.100.0 --profile minimal
           cargo check --locked -p gpui
   mac:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - name: Test Metal partial redraw
