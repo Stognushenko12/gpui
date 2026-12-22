@@ -1,4 +1,4 @@
-# Run check-868c a20e4a79 WGPU group targets on telegram 6bb49466.
+# Run check-868c b73a6fb9 WGPU group targets on telegram 6bb49466.
 name: check-868
 
 on:
@@ -24,7 +24,7 @@ jobs:
         working-directory: task
         run: |
           git log -1 --oneline
-          test "$(git rev-parse HEAD)" = "a20e4a79e8bc33d93eece8bb8133ae20883acaa4"
+          test "$(git rev-parse HEAD)" = "b73a6fb921df6c6dce8f2d9acabfc4738bb17649"
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -75,7 +75,7 @@ jobs:
         working-directory: task
         run: |
           git log -1 --oneline
-          test "$(git rev-parse HEAD)" = "a20e4a79e8bc33d93eece8bb8133ae20883acaa4"
+          test "$(git rev-parse HEAD)" = "b73a6fb921df6c6dce8f2d9acabfc4738bb17649"
       - name: Install the pinned toolchain
         working-directory: task
         run: |
