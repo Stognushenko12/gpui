@@ -1,3 +1,4 @@
+# Rerun after work-868 9a65eee5 recorded nested overflow groups and fixed draw-order tests.
 name: check-868
 
 on:
@@ -51,6 +52,9 @@ jobs:
       - name: Run gpui scene tests
         working-directory: task
         run: "cargo test --locked -p gpui --lib -- scene:: --nocapture"
+      - name: Run remaining gpui lib tests
+        working-directory: task
+        run: cargo test --locked -p gpui --lib -- --skip scene::
       - name: Check visual test scenes compile
         working-directory: task
         run: cargo check --locked -p gpui_visual_tests --features test-support
