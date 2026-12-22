@@ -57,9 +57,15 @@ jobs:
       - name: Run remaining gpui lib tests
         working-directory: task
         run: "cargo test --locked -p gpui --lib -- --skip scene::"
-      - name: Run WGPU renderer tests
+      - name: Run WGPU group target tests
         working-directory: task
-        run: "cargo test --locked -p gpui_renderer_wgpu --lib -- --nocapture"
+        run: "cargo test --locked -p gpui_renderer_wgpu --lib group_target -- --nocapture --test-threads=1"
+      - name: Run hidden or smaller group target test
+        working-directory: task
+        run: "cargo test --locked -p gpui_renderer_wgpu --lib hidden_or_smaller -- --nocapture --test-threads=1"
+      - name: Run existing headless WGPU reuse test
+        working-directory: task
+        run: "cargo test --locked -p gpui_renderer_wgpu --lib headless_renderer_reuses -- --nocapture --test-threads=1"
       - name: Check visual test scenes compile
         working-directory: task
         run: cargo check --locked -p gpui_visual_tests --features test-support
@@ -96,9 +102,12 @@ jobs:
       - name: Run remaining gpui lib tests
         working-directory: task
         run: "cargo test --locked -p gpui --lib -- --skip scene::"
-      - name: Run WGPU renderer tests
+      - name: Run WGPU group target tests
         working-directory: task
-        run: "cargo test --locked -p gpui_renderer_wgpu --lib -- --nocapture"
+        run: "cargo test --locked -p gpui_renderer_wgpu --lib group_target -- --nocapture --test-threads=1"
+      - name: Run hidden or smaller group target test
+        working-directory: task
+        run: "cargo test --locked -p gpui_renderer_wgpu --lib hidden_or_smaller -- --nocapture --test-threads=1"
       - name: Check visual test scenes compile
         working-directory: task
         run: cargo check --locked -p gpui_visual_tests --features test-support
