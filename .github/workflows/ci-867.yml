@@ -1,4 +1,4 @@
-# Rerun after check-867 e65434f3 squashed onto telegram 305cf971.
+# Retest check-867 1757e76c after rebase onto telegram 1daedb9c.
 name: CI 867
 on:
   push:
@@ -21,7 +21,9 @@ jobs:
         run: git clone --branch check-867 --depth 1 https://github.com/Stognushenko12/gpui.git task
       - name: Show the commit under test
         working-directory: task
-        run: git log -1 --oneline
+        run: |
+          git log -1 --oneline
+          test "$(git rev-parse HEAD)" = "1757e76c48cb789f7fed4075c8df17c6b902f6b8"
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -64,7 +66,9 @@ jobs:
         run: git clone --branch check-867 --depth 1 https://github.com/Stognushenko12/gpui.git task
       - name: Show the commit under test
         working-directory: task
-        run: git log -1 --oneline
+        run: |
+          git log -1 --oneline
+          test "$(git rev-parse HEAD)" = "1757e76c48cb789f7fed4075c8df17c6b902f6b8"
       - name: Install the pinned toolchain
         working-directory: task
         run: |
