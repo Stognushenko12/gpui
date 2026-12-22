@@ -50,7 +50,7 @@ jobs:
         run: cat .cargo/ci-config.toml >> .cargo/config.toml
       - name: Run gpui scene tests
         working-directory: task
-        run: cargo test --locked -p gpui --lib -- scene:: --nocapture
+        run: "cargo test --locked -p gpui --lib -- scene:: --nocapture"
       - name: Check visual test scenes compile
         working-directory: task
         run: cargo check --locked -p gpui_visual_tests --features test-support
