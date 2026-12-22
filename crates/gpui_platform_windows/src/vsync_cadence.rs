@@ -262,6 +262,26 @@ mod tests {
     }
 
     #[test]
+    fn identical_refresh_interval_keeps_the_deadline() {
+        let interval = Duration::from_nanos(16_666_667);
+        let mut cadence = VSyncCadence::new(interval);
+        assert_eq!(
+            cadence.on_wait_finished(Duration::ZERO, true, Duration::from_millis(16)),
+            WaitDecision::NativeCallback
+        );
+        cadence.set_interval(interval);
+        let fallback = cadence.on_wait_finished(
+            Duration::from_micros(100),
+            true,
+            Duration::from_micros(100),
+        );
+        assert_eq!(
+            fallback,
+            WaitDecision::FallbackSleep(Duration::from_nanos(16_566_667))
+        );
+    }
+
+    #[test]
     fn monitor_refresh_change_resets_deadline_cadence() {
         let hz60 = Duration::from_nanos(16_666_667);
         let hz120 = Duration::from_nanos(8_333_333);
