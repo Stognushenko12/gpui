@@ -1,0 +1,105 @@
+name: check-867c
+
+on:
+  push:
+    branches: [ci-867c]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  ios-check:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - name: Clone check-867c
+        run: git clone --branch check-867c --depth 1 https://github.com/Stognushenko12/gpui.git task
+      - name: Show the commit under test
+        working-directory: task
+        run: |
+          git log -1 --oneline
+          test "$(git rev-parse HEAD)" = "7c98fcec820fe9492f72b450ecb5c57bef51d0a4"
+      - name: Install the pinned toolchain
+        working-directory: task
+        run: |
+          rustup show
+          rustup target add aarch64-apple-ios
+      - name: Install Metal toolchain if needed
+        run: xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
+      - name: Deny warnings like upstream CI
+        working-directory: task
+        run: cat .cargo/ci-config.toml >> .cargo/config.toml
+      - name: Check the iOS host crate
+        working-directory: task
+        run: cargo check --locked -p gpui_platform_ios --target aarch64-apple-ios --tests
+      - name: Check release notes
+        working-directory: task
+        run: ./script/release-notes check
+
+  ios-simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Clone check-867c
+        run: git clone --branch check-867c --depth 1 https://github.com/Stognushenko12/gpui.git task
+      - name: Show the commit under test
+        working-directory: task
+        run: |
+          git log -1 --oneline
+          test "$(git rev-parse HEAD)" = "7c98fcec820fe9492f72b450ecb5c57bef51d0a4"
+          uname -m
+      - name: Prepare Metal and Rust for the iOS simulator
+        working-directory: task
+        run: |
+          if ! xcrun --sdk iphonesimulator metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --sdk iphonesimulator metal --version
+          fi
+          rustup target add aarch64-apple-ios-sim
+      - name: Deny warnings like upstream CI
+        working-directory: task
+        run: cat .cargo/ci-config.toml >> .cargo/config.toml
+      - name: Run UIKit text input tests in the simulator
+        working-directory: task
+        run: |
+          set -euo pipefail
+          sdk_version="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          xcrun simctl list -j runtimes > /tmp/runtimes.json
+          python3 - /tmp/runtimes.json "$sdk_version" > /tmp/selection <<'PY'
+          import json
+          import sys
+
+          def version(value):
+              return tuple(map(int, value.split(".")))
+
+          with open(sys.argv[1]) as source:
+              runtimes = [
+                  runtime for runtime in json.load(source)["runtimes"]
+                  if runtime["isAvailable"] and runtime["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-")
+              ]
+          matches = [runtime for runtime in runtimes if version(runtime["version"])[:2] == version(sys.argv[2])[:2]]
+          if not matches:
+              matches = runtimes
+          if not matches:
+              sys.exit("No installed iOS simulator runtime")
+          runtime = max(matches, key=lambda runtime: version(runtime["version"]))
+          device_type = next((device for device in runtime.get("supportedDeviceTypes", [])
+                              if device["productFamily"] == "iPhone"), None)
+          if device_type is None:
+              sys.exit(f"iOS runtime {runtime['version']} does not advertise an iPhone device type.")
+          print(runtime["identifier"], device_type["identifier"], runtime["version"])
+          PY
+          read -r runtime device_type runtime_version < /tmp/selection
+          echo "runtime ${runtime_version}"
+          device="$(xcrun simctl create gpui-867c "$device_type" "$runtime")"
+          trap 'xcrun simctl shutdown "$device" || true; xcrun simctl delete "$device" || true' EXIT
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          export CARGO_TARGET_AARCH64_APPLE_IOS_SIM_RUNNER="xcrun simctl spawn $device"
+          cargo test --locked -p gpui_platform_ios --target aarch64-apple-ios-sim --lib --test text_input --no-fail-fast -- --nocapture | tee /tmp/ios-tests.log
+          grep -Fxq 'UIKit text input native protocol smoke test passed' /tmp/ios-tests.log
