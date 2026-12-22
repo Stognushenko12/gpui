@@ -37,3 +37,7 @@ jobs:
           cargo test --locked -p gpui_platform_windows --lib vsync_cadence -- --nocapture
           cargo test --locked -p gpui_platform_windows --lib vsync::tests -- --nocapture
           cargo test --locked -p gpui_platform_windows --lib vsync_worker -- --nocapture
+          cargo test --locked -p gpui_platform_windows --lib redundant_frame_requests_invalidate_a_window_once -- --nocapture
+          cargo test --locked -p gpui_platform_windows --lib two_windows_share_one_vsync_scan_without_duplicate_invalidation -- --nocapture
+          cargo test --locked -p gpui_platform_windows --lib a_window_display_change_updates_the_vsync_refresh_interval -- --nocapture
+          cargo test --locked -p gpui_platform_windows --lib a_hidden_window_does_not_require_vsync -- --nocapture
