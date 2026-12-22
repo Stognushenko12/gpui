@@ -1,3 +1,4 @@
+# Rerun after check-867 e0cad3e9 corrected the Arabic-digit visual walk.
 name: CI 867
 on:
   push:
