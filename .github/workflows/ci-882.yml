@@ -16,7 +16,7 @@ jobs:
           git init -q repo
           cd repo
           git remote add origin https://github.com/Stognushenko12/gpui.git
-          git fetch -q --depth 1 origin 3ec2454c777c4ddbc8fe2dc494d096bf1a2e7a93
+          git fetch -q --depth 1 origin 4e4519090b38903ba316664a552180d1dee4c33c
           git checkout -q FETCH_HEAD
           rustup toolchain install 1.100.0 --profile minimal
           cargo check --locked -p gpui
@@ -30,7 +30,7 @@ jobs:
           git init -q repo
           cd repo
           git remote add origin https://github.com/Stognushenko12/gpui.git
-          git fetch -q --depth 1 origin 3ec2454c777c4ddbc8fe2dc494d096bf1a2e7a93
+          git fetch -q --depth 1 origin 4e4519090b38903ba316664a552180d1dee4c33c
           git checkout -q FETCH_HEAD
           rustup toolchain install 1.100.0 --profile minimal
           xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
