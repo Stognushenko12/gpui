@@ -27,4 +27,33 @@ jobs:
           cd repo
           rustup toolchain install 1.100.0 --profile minimal
           xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
-          cargo test --locked -p gpui_renderer_metal --lib --features headless-renderer -- --nocapture --test-threads=1
+          set +e
+          cargo test --locked -p gpui_renderer_metal --lib --features headless-renderer -- --nocapture --test-threads=1 > /tmp/ci882.log 2>&1
+          status=$?
+          set -e
+          tail -n 120 /tmp/ci882.log
+          if [ "$status" -ne 0 ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          text = Path("/tmp/ci882.log").read_text(errors="replace")
+          keys = ("error", "FAILED", "panicked", "assertion", "failures:", "could not compile", "failed")
+          lines = [ln.strip() for ln in text.splitlines() if any(k.lower() in ln.lower() for k in keys)]
+          if not lines:
+              lines = [ln.strip() for ln in text.splitlines()[-40:]]
+          else:
+              lines = lines[-32:]
+          chunk = []
+          emitted = 0
+          for ln in lines:
+              chunk.append(ln[:220])
+              if len(chunk) >= 4:
+                  print("::error::" + " | ".join(chunk))
+                  chunk = []
+                  emitted += 1
+                  if emitted >= 8:
+                      break
+          if chunk and emitted < 8:
+              print("::error::" + " | ".join(chunk))
+          PY
+          fi
+          exit "$status"
